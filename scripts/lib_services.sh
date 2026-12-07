@@ -46,16 +46,16 @@ CHROME_IMAGE="dgtlmoon/sockpuppetbrowser:latest"
 
 service_image() {
     case "$1" in
-        qbittorrent) echo "linuxserver/qbittorrent:5.2.4" ;;
+        qbittorrent) echo "linuxserver/qbittorrent:5.3.1" ;;
         # FileBrowser Quantum (Filebrowser d'origine archivé le 2026-09-01)
         filebrowser) echo "$FBQ_IMAGE" ;;
         sonarr)      echo "linuxserver/sonarr:4.0.20" ;;
         radarr)      echo "linuxserver/radarr:6.4.4" ;;
         readarr)     echo "lscr.io/linuxserver/readarr:develop" ;;
-        prowlarr)    echo "linuxserver/prowlarr:2.6.5" ;;
+        prowlarr)    echo "linuxserver/prowlarr:2.7.0" ;;
         # Seerr : successeur d'Overseerr/Jellyseerr (fusion) ; connexion via
         # Jellyfin, Plex ou Emby (Overseerr n'acceptait que Plex)
-        seerr)       echo "seerr/seerr:v3.5.0" ;;
+        seerr)       echo "seerr/seerr:v3.5.2" ;;
         calibre)     echo "linuxserver/calibre-web:0.6.27" ;;
         # Surveillance de pages web ; pages en JavaScript, clics (Browser
         # Steps), captures : par son Chrome (chrome-<user>)

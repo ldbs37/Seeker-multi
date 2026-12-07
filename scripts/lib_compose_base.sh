@@ -314,7 +314,7 @@ _block_uptime_kuma() {
     cat << 'EOF'
 
   uptime-kuma:
-    image: louislam/uptime-kuma:2.5.6
+    image: louislam/uptime-kuma:2.5.13
     container_name: uptime-kuma
     volumes:
       - ./uptime-kuma:/app/data
@@ -331,7 +331,7 @@ _block_watchtower() {
     cat << 'EOF'
 
   watchtower:
-    image: nickfedor/watchtower:1.23.1
+    image: nickfedor/watchtower:1.24.3
     container_name: watchtower
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
@@ -347,7 +347,7 @@ _block_duplicati() {
     cat << 'EOF'
 
   duplicati:
-    image: linuxserver/duplicati:2.4.0
+    image: linuxserver/duplicati:2.4.1
     container_name: duplicati
     environment:
       # root : lit toute la configuration (.env, Authelia… en 600 root) ;
@@ -389,7 +389,7 @@ _block_jellyfin() {
     cat << 'EOF'
 
   jellyfin:
-    image: jellyfin/jellyfin:12.2
+    image: jellyfin/jellyfin:12.4
     container_name: jellyfin
     user: "${ADMIN_UID}:${ADMIN_GID}"
     volumes:
@@ -418,7 +418,7 @@ _block_stirling_pdf() {
     cat << 'EOF'
 
   stirling-pdf:
-    image: stirlingtools/stirling-pdf:3.1.0
+    image: stirlingtools/stirling-pdf:3.5.0
     container_name: stirling-pdf
     environment:
       - TZ=${TZ}
@@ -448,7 +448,7 @@ _block_wud() {
     cat << 'EOF'
 
   wud:
-    image: getwud/wud:9.4.1
+    image: getwud/wud:9.10.1
     container_name: wud
     environment:
       - TZ=${TZ}
@@ -477,7 +477,7 @@ _block_convertx() {
     cat << 'EOF'
 
   convertx:
-    image: ghcr.io/c4illin/convertx:v0.19.0
+    image: ghcr.io/c4illin/convertx:v0.20.0
     container_name: convertx
     environment:
       - TZ=${TZ}
@@ -531,7 +531,7 @@ _block_portainer() {
     cat << 'EOF'
 
   portainer:
-    image: portainer/portainer-ce:2.45.2
+    image: portainer/portainer-ce:2.45.4
     container_name: portainer
     ports:
       - "${ADMIN_BIND:-127.0.0.1}:9000:9000"

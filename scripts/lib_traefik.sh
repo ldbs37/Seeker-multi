@@ -82,9 +82,9 @@ print("connect.sid=s:%s.%s" % (sid, sig))'
 # (Traefik : setup_traefik.sh ; API libre-service : setup_api.sh) :
 # imposées par generate_traefik_labels.sh
 # shellcheck disable=SC2034  # lues par les scripts qui sourcent cette lib
-TRAEFIK_IMAGE="traefik:v3.7.14"
+TRAEFIK_IMAGE="traefik:v3.8.0"
 # shellcheck disable=SC2034
-SEEDBOX_API_IMAGE="python:3.13.16-alpine"
+SEEDBOX_API_IMAGE="python:3.13.18-alpine"
 
 # Chemin public d'un service ("" = racine, "SUBDOMAIN" = sous-domaine dédié)
 traefik_service_path() {
