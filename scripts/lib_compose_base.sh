@@ -17,12 +17,13 @@
 # Services système retirés par une version précédente (remplacés) : jamais
 # conservés comme blocs « personnalisés » lors d'une reconstruction
 # (home : redirection nginx, remplacée par le Homarr partagé ; flaresolverr :
-# remplacé par un FlareSolverr par utilisateur ayant Prowlarr)
+# remplacé par un FlareSolverr par utilisateur ayant Prowlarr ; veille :
+# retirée, ses données restent dans $INSTALL_DIR/veille)
 # shellcheck disable=SC2034  # lue par les scripts qui sourcent cette lib
-SYSTEM_SERVICES_OBSOLETE="home flaresolverr"
+SYSTEM_SERVICES_OBSOLETE="home flaresolverr veille veille-browser"
 # (Plex et Tautulli ne sont plus proposés : un bloc existant est conservé tel
 # quel, comme bloc personnalisé)
-SYSTEM_SERVICES="authelia homarr scrutiny uptime-kuma watchtower duplicati jellyfin dashdot portainer stirling-pdf wud convertx veille veille-browser"
+SYSTEM_SERVICES="authelia homarr scrutiny uptime-kuma watchtower duplicati jellyfin dashdot portainer stirling-pdf wud convertx"
 
 # Variable INSTALL_* correspondant à un service système optionnel
 system_service_flag() {
@@ -34,7 +35,6 @@ system_service_flag() {
         portainer) echo INSTALL_PORTAINER ;;
         stirling-pdf) echo INSTALL_STIRLING_PDF ;;
         wud) echo INSTALL_WUD ;;             convertx) echo INSTALL_CONVERTX ;;
-        veille) echo INSTALL_VEILLE ;;
         *) return 1 ;;
     esac
 }
@@ -257,13 +257,6 @@ ac = re.search(r"^access_control:\n(.*?)(?=^\S)", s, re.M | re.S)
 if ac and not re.search(r"^\s*- domain: 'convert\." + re.escape(dom) + r"'\s*$", ac.group(1), re.M):
     rule = (f"    # Conversion de fichiers (ConvertX), ouverte à tous les utilisateurs\n"
             f"    - domain: 'convert.{dom}'\n      policy: one_factor\n\n")
-    anchor = r"^    # Espaces utilisateurs ISOLÉS" if re.search(r"^    # Espaces utilisateurs ISOLÉS", s, re.M) else r"^    - domain_regex:"
-    s = re.sub(anchor, lambda m: rule + m.group(0), s, count=1, flags=re.M)
-# Veille (surveillance de pages, prix, stock) : ouverte à tous les utilisateurs
-ac = re.search(r"^access_control:\n(.*?)(?=^\S)", s, re.M | re.S)
-if ac and not re.search(r"^\s*- domain: 'veille\." + re.escape(dom) + r"'\s*$", ac.group(1), re.M):
-    rule = (f"    # Veille (pages, prix, stock), ouverte à tous les utilisateurs\n"
-            f"    - domain: 'veille.{dom}'\n      policy: one_factor\n\n")
     anchor = r"^    # Espaces utilisateurs ISOLÉS" if re.search(r"^    # Espaces utilisateurs ISOLÉS", s, re.M) else r"^    - domain_regex:"
     s = re.sub(anchor, lambda m: rule + m.group(0), s, count=1, flags=re.M)
 # What's Up Docker : réservé aux administrateurs (ajouté aux deux listes des
@@ -505,66 +498,6 @@ EOF
     echo "    restart: unless-stopped"
 }
 
-# Veille (scripts/veille.py) : surveillance de pages, de prix et de stock,
-# remplace Changedetection. Un seul service pour tous les utilisateurs
-# (https://veille.<domaine>, après Authelia) ; chacun ne voit que ses
-# surveillances (en-tête Remote-User d'Authelia, accepté seulement avec
-# l'en-tête secret X-Veille-Proxy posé par Traefik). Même image que l'API
-# seedbox (Python seul), code monté en lecture seule.
-# Pages en JavaScript : navigateur dédié (veille-browser, FlareSolverr) sur un
-# réseau à part, qui ne joint ni les services des utilisateurs ni Traefik.
-# Versions : celles de SEEDBOX_API_IMAGE (lib_traefik.sh) et de
-# FLARESOLVERR_IMAGE (lib_services.sh).
-_block_veille() {
-    cat << 'EOF'
-
-  veille:
-    image: python:3.15.2-alpine
-    container_name: veille
-    user: "65534:65534"
-    command: ["python3", "-u", "/app/veille.py"]
-    environment:
-      - TZ=${TZ}
-      - VEILLE_DATA=/data
-      - VEILLE_PROXY_SECRET=${VEILLE_PROXY_SECRET}
-      - FLARESOLVERR_URL=http://veille-browser:8191/v1
-    volumes:
-      - ./scripts/veille.py:/app/veille.py:ro
-      - ./veille:/data
-    mem_limit: 256m
-    healthcheck:
-      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8090/health', timeout=5)"]
-      interval: 60s
-      timeout: 10s
-      retries: 3
-      start_period: 10s
-    networks:
-      - traefik_proxy
-      - veille
-    labels:
-      - "traefik.enable=true"
-      - "traefik.docker.network=traefik_proxy"
-      - "traefik.http.routers.veille.rule=Host(`veille.${DOMAIN}`)"
-      - "traefik.http.routers.veille.entrypoints=websecure"
-      - "traefik.http.routers.veille.tls.certresolver=letsencrypt"
-      - "traefik.http.routers.veille.middlewares=authelia@docker,veille-proxy"
-      - "traefik.http.middlewares.veille-proxy.headers.customrequestheaders.X-Veille-Proxy=${VEILLE_PROXY_SECRET}"
-      - "traefik.http.services.veille.loadbalancer.server.port=8090"
-    restart: unless-stopped
-
-  veille-browser:
-    image: ghcr.io/flaresolverr/flaresolverr:v3.5.2
-    container_name: veille-browser
-    environment:
-      - LOG_LEVEL=info
-      - TZ=${TZ}
-    networks:
-      - veille
-    mem_limit: 1g
-    restart: unless-stopped
-EOF
-}
-
 _block_dashdot() {
     cat << 'EOF'
 
@@ -620,8 +553,6 @@ EOF
 # Homarr) et de ConvertX (signature de ses sessions), dans le .env
 tools_env_ensure() {
     local env="$INSTALL_DIR/.env"
-    grep -qE '^VEILLE_PROXY_SECRET=[0-9a-f]{64}$' "$env" 2>/dev/null \
-        || echo "VEILLE_PROXY_SECRET=$(openssl rand -hex 32)" >> "$env"
     grep -qE '^WUD_OIDC_SECRET=[0-9a-f]{64}$' "$env" 2>/dev/null \
         || echo "WUD_OIDC_SECRET=$(openssl rand -hex 32)" >> "$env"
     grep -q '^WUD_ADMIN_PASSWORD=.' "$env" 2>/dev/null \
@@ -668,14 +599,7 @@ _system_dirs() {
     [ "${INSTALL_STIRLING_PDF:-false}" = true ] && mkdir -p "$INSTALL_DIR/stirling-pdf/configs" "$INSTALL_DIR/stirling-pdf/logs"
     [ "${INSTALL_WUD:-false}" = true ]         && mkdir -p "$INSTALL_DIR/wud/store"
     [ "${INSTALL_CONVERTX:-false}" = true ]    && mkdir -p "$INSTALL_DIR/convertx"
-    if [ "${INSTALL_VEILLE:-false}" = true ]; then
-        # Données de chaque utilisateur (conteneur en « nobody »)
-        mkdir -p "$INSTALL_DIR/veille/users"
-        chown -R 65534:65534 "$INSTALL_DIR/veille" 2>/dev/null || true
-        chmod 700 "$INSTALL_DIR/veille"
-    fi
-    if [ "${INSTALL_WUD:-false}" = true ] || [ "${INSTALL_CONVERTX:-false}" = true ] \
-       || [ "${INSTALL_VEILLE:-false}" = true ]; then
+    if [ "${INSTALL_WUD:-false}" = true ] || [ "${INSTALL_CONVERTX:-false}" = true ]; then
         tools_env_ensure
     fi
     if [ "${INSTALL_JELLYFIN:-false}" = true ]; then
@@ -691,10 +615,7 @@ compose_base_content() {
     # Réseau de la connexion unique qBittorrent (lib_traefik.sh), s'il existe
     grep -q '^TRAEFIK_SSO_IP=' "$INSTALL_DIR/.env" 2>/dev/null \
         && printf '  seedbox_sso:\n    external: true\n'
-    printf '  traefik_proxy:\n    external: true\n'
-    # Réseau de Veille et de son navigateur (lib Veille ci-dessous)
-    [ "${INSTALL_VEILLE:-false}" = true ] && printf '  veille:\n'
-    printf '\n'
+    printf '  traefik_proxy:\n    external: true\n\n'
     echo "services:"
     _block_authelia
     _block_homarr
@@ -708,7 +629,6 @@ compose_base_content() {
     [ "${INSTALL_STIRLING_PDF:-false}" = true ] && _block_stirling_pdf
     [ "${INSTALL_WUD:-false}" = true ]         && _block_wud
     [ "${INSTALL_CONVERTX:-false}" = true ]    && _block_convertx
-    [ "${INSTALL_VEILLE:-false}" = true ]      && _block_veille
     return 0
 }
 

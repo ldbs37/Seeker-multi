@@ -136,8 +136,6 @@ select_services() {
         echo "  [4] 📝 Seerr         - Demandes de films/séries (connexion Jellyfin/Plex)"
         echo "  [5] 📖 Calibre-web   - Bibliothèque ebooks"
         echo ""
-        echo "  Veille (pages, prix, stock) est commune à tous : https://veille.<domaine>"
-        echo ""
         echo "  Numéros séparés par des espaces (ex: 1 2 5), Entrée pour aucun"
     } >&2
     local selection num

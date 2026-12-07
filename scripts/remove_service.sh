@@ -37,7 +37,7 @@ case "$NAME" in
     authelia|traefik|homarr)
         error "$NAME est un composant indispensable de la seedbox" ;;
     veille-browser)
-        error "Navigateur de Veille : retiré avec elle (remove_service.sh veille)" ;;
+        error "Navigateur de l'ancienne Veille : retiré avec elle (remove_service.sh veille)" ;;
     qbittorrent-*|homarr-*|filebrowser-*)
         error "Service de base d'un utilisateur : utilisez remove_user.sh pour supprimer l'utilisateur" ;;
 esac
@@ -71,6 +71,9 @@ else
     EXTRA=""
     [[ "$NAME" == prowlarr-* ]] && EXTRA="flaresolverr-${NAME#prowlarr-}:"
     [[ "$NAME" == changedetection-* ]] && EXTRA="chrome-${NAME#changedetection-}:"
+    # Ancienne Veille : avec son navigateur (et la déclaration de son réseau,
+    # du même nom)
+    [ "$NAME" = veille ] && EXTRA="veille-browser:"
     awk -v name="${NAME}:" -v extra="$EXTRA" '
         /^  [^ #]/ { skip = ($1 == name || (extra != "" && $1 == extra)) }
         /^[^ ]/    { skip = 0 }
@@ -86,6 +89,7 @@ if ! compose_validate "$TMP"; then
 fi
 mv "$TMP" "$DOCKER_COMPOSE_FILE"
 docker rm -f "$NAME" >/dev/null 2>&1 || true
+# Ancienne Veille (retirée du projet) : avec son navigateur
 [ "$NAME" = veille ] && { docker rm -f veille-browser >/dev/null 2>&1 || true; }
 [[ "$NAME" == prowlarr-* ]] && { docker rm -f "flaresolverr-${NAME#prowlarr-}" >/dev/null 2>&1 || true; }
 [[ "$NAME" == changedetection-* ]] && { docker rm -f "chrome-${NAME#changedetection-}" >/dev/null 2>&1 || true; }

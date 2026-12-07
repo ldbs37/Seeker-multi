@@ -26,7 +26,7 @@ BASE="qbittorrent filebrowser flaresolverr"                      # redémarrage 
 RESTARTABLE="$BASE $ALLOWED"
 # Services partagés (un seul conteneur pour tous) : état et lien pour chacun,
 # redémarrage réservé aux administrateurs (coupe le service pour tous)
-SHARED="jellyfin stirling-pdf convertx veille"
+SHARED="jellyfin stirling-pdf convertx"
 USERS_DB="$INSTALL_DIR/authelia/users_database.yml"
 
 grep -q '^SEEDBOX_API=true' "$ENV_FILE" 2>/dev/null || exit 0

@@ -24,12 +24,6 @@ Une solution **simple et efficace** de seedbox multi-utilisateurs avec authentif
 - 🔍 **Prowlarr** - Gestion d'indexeurs
 - 📝 **Seerr** - Demandes de films/séries (successeur d'Overseerr)
 - 📖 **Calibre-web** - Bibliothèque ebooks
-- 🔔 **Veille** (partagé, `sudo ./add_service.sh veille`) - Surveillance de pages web sur `https://veille.<domaine>` : chaque utilisateur ne voit que ses surveillances et reçoit ses alertes ntfy sur son propre sujet
-  - **Zone** : on choisit un élément de la page à la souris (« 🎯 Choisir sur la page ») ; alerte à chaque changement, avec le texte ajouté / retiré
-  - **Prix** : promo (prix barré, badge « -X % »), baisse, réduction minimale, plus bas historique, seuil
-  - **Stock** : alerte au retour en stock
-  - Pages en JavaScript : navigateur partagé (`veille-browser`, FlareSolverr) isolé sur son propre réseau
-  - Remplace Changedetection : `generate_traefik_labels.sh` retire les anciens conteneurs `changedetection-<user>` et active Veille (anciennes données laissées sur le disque)
 
 **Tout est préconfiguré** :
 - 🔐 Connexion unique via Authelia : aucune page de connexion, Seerr compris
@@ -395,7 +389,6 @@ sudo ./add_service.sh <service_name>
 | Duplicati | `sudo ./add_service.sh duplicati` | Système de backup | `duplicati.<domaine>` |
 | What's Up Docker | `sudo ./add_service.sh wud` | Nouvelles versions des applis | `wud.<domaine>` |
 | ConvertX (tous) | `sudo ./add_service.sh convertx` | Conversion de fichiers | `convert.<domaine>` |
-| Veille (tous) | `sudo ./add_service.sh veille` | Surveillance de pages, prix et stock | `veille.<domaine>` |
 
 Les services d'administration sont réservés au groupe `admins` d'Authelia.
 
