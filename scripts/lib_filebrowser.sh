@@ -23,7 +23,7 @@
 #######################
 
 # shellcheck disable=SC2034  # lue par les bibliothèques sourcées
-FBQ_IMAGE="gtstef/filebrowser:1.5.8-stable"
+FBQ_IMAGE="gtstef/filebrowser:2.1.0-stable"
 FBQ_PORT=8080
 
 # Valeur hexadécimale d'une clé « clé: "valeur" » de la section auth d'un config.yaml
@@ -68,7 +68,7 @@ fbq_write_config() {
     else
         # YAML entre apostrophes : seule « ' » est à doubler
         if [ -n "$pass" ]; then adminpw="'${pass//\'/\'\'}'"
-        else adminpw=$(sed -n 's/^  adminPassword: //p' "$file" 2>/dev/null | head -1); fi
+        else adminpw=$(sed -n 's/^ *adminPassword: //p' "$file" 2>/dev/null | head -1); fi
         [ -n "$adminpw" ] || adminpw="\"$(openssl rand -hex 24)\""
         lock=true
         auth="    password:
@@ -159,8 +159,21 @@ EOF
 # (reprise de l'ancienne, sinon créée) et refuse de démarrer si celle de la
 # configuration diffère.
 _fbq_write_v2() {
-    local dir migrate=""
+    local dir migrate="" admin methods="$7" tag minor
     dir=$(dirname "$1")
+    # 2.1+ : compte administrateur dans auth.methods.password (l'ancien
+    # emplacement, directement sous auth, est obsolète)
+    tag=$(fbq_image "$2"); tag="${tag##*:}"; tag="${tag#v}"; minor="${tag#*.}"; minor="${minor%%.*}"
+    if [ "${minor:-0}" -ge 1 ] 2>/dev/null; then
+        admin=""
+        methods=$(printf '%s\n' "$7" | awk -v u="$2" -v p="$6" '
+            { print }
+            /^    password:$/ { print "      adminUsername: \"" u "\""; print "      adminPassword: " p }')
+    else
+        admin="  adminUsername: \"$2\"
+  adminPassword: $6
+"
+    fi
     if [ ! -s "$dir/database.sqlite" ]; then
         [ -s "$dir/database.db" ] && [ ! -e "$dir/database.db.old" ] && mv "$dir/database.db" "$dir/database.db.old"
         [ -s "$dir/database.db.old" ] && migrate='
@@ -174,6 +187,12 @@ http:
   baseURL: "$3"
   externalUrl: "$4"
   trustProxyHeaders: true
+  # Seul Traefik joint l'instance (réseau Docker privé) : adresse réelle des
+  # visiteurs (limitation des essais de connexion, journal d'activité)
+  trustedProxies:
+    - "172.16.0.0/12"
+    - "192.168.0.0/16"
+    - "10.0.0.0/8"
 server:
   database:
     path: "/home/filebrowser/data/database.sqlite"${migrate}
@@ -198,10 +217,8 @@ frontend:
   disableDefaultLinks: true
 auth:
   tokenExpirationHours: 12
-  adminUsername: "$2"
-  adminPassword: $6
-  methods:
-$7
+${admin}  methods:
+${methods}
 userDefaults:
 $(_fbq_user_defaults)
   account:

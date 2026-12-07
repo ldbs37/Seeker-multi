@@ -35,7 +35,7 @@
 #   IMAX, 5.1 / 7.1, VFF ; malus VFQ ; 3D et upscale refusés), taille
 #   préférée réduite
 #   (meilleur rapport qualité / place) ; mises à niveau jusqu'à la 4K.
-# Idempotent. Vérifié sur Sonarr 4.0.20, Radarr 6.4.4, Prowlarr 2.6.5 et
+# Idempotent. Vérifié sur Sonarr 4.0.20, Radarr 7.0.3, Prowlarr 3.1.0 et
 # qBittorrent 5.2.3 (binaires officiels).
 #
 # Variables : INSTALL_DIR. Fonctions de lib_traefik.sh

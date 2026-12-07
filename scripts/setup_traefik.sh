@@ -165,7 +165,7 @@ else
     cat >> "$DOCKER_COMPOSE_FILE" << EOF
 
   traefik:
-    image: traefik:v3.7.14
+    image: traefik:v3.8.0
     container_name: traefik
     restart: unless-stopped
     security_opt:
