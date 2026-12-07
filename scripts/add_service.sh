@@ -145,6 +145,16 @@ case "$SERVICE" in
         fi ;;
 esac
 
+# API libre-service (« Mes services ») : son conteneur sert une copie du code ;
+# remise à jour si elle date d'avant ce service, puis son état
+if grep -q '^SEEDBOX_API=true' "$ENV_FILE" && [ -d "$INSTALL_DIR/api/app" ]; then
+    if ! cmp -s "$SCRIPT_DIR/seedbox_api.py" "$INSTALL_DIR/api/app/seedbox_api.py"; then
+        install -m 644 "$SCRIPT_DIR/seedbox_api.py" "$INSTALL_DIR/api/app/seedbox_api.py"
+        docker restart seedbox-api >/dev/null 2>&1 || true
+    fi
+    "$SCRIPT_DIR/seedbox_api_worker.sh" --state >/dev/null 2>&1 || true
+fi
+
 sleep 3
 if docker ps --format '{{.Names}}' | grep -qx "$SERVICE"; then
     log "${GREEN}✓${NC} Service $SERVICE installé et démarré"
