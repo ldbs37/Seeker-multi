@@ -36,7 +36,8 @@ usage() {
     echo "Streaming:   jellyfin"
     echo "Monitoring:  scrutiny, uptime-kuma, dashdot"
     echo "Gestion:     portainer"
-    echo "Outils:      stirling-pdf (outils PDF), convertx (conversion de fichiers), tous les utilisateurs"
+    echo "Outils:      stirling-pdf (outils PDF), convertx (conversion de fichiers), veille (pages, prix, stock),"
+    echo "             tous les utilisateurs"
     echo "Maintenance: watchtower, duplicati, wud (nouvelles versions des applis)"
     exit 1
 }
@@ -103,7 +104,8 @@ mv "$TMP" "$DOCKER_COMPOSE_FILE"
 
 log "Démarrage de $SERVICE..."
 cd "$INSTALL_DIR"
-compose_cmd up -d "$SERVICE"
+if [ "$SERVICE" = veille ]; then compose_cmd up -d veille veille-browser
+else compose_cmd up -d "$SERVICE"; fi
 
 case "$SERVICE" in
     portainer)
@@ -120,7 +122,7 @@ case "$SERVICE" in
         docker restart authelia >/dev/null 2>&1 || warn "Redémarrez Authelia : docker restart authelia"
         sleep 5; docker restart wud >/dev/null 2>&1 || true
         "$SCRIPT_DIR/homarr_provision.sh" --all || warn "Tableau de bord admin non mis à jour (relancez homarr_provision.sh --all)" ;;
-    stirling-pdf|convertx)
+    stirling-pdf|convertx|veille)
         # Ouvert à tous les utilisateurs : règle Authelia (installations
         # antérieures), tuile sur chaque tableau de bord
         if authelia_ensure_home "$INSTALL_DIR/authelia/configuration.yml" "$DOMAIN"; then
@@ -155,6 +157,7 @@ case "$SERVICE" in
     jellyfin)   info "Accès : https://jellyfin.$DOMAIN" ;;
     stirling-pdf) info "Accès (tous les utilisateurs, SSO) : https://pdf.$DOMAIN" ;;
     convertx)   info "Accès (tous les utilisateurs, SSO) : https://convert.$DOMAIN (fichiers effacés après 24 h)" ;;
+    veille)     info "Accès (tous les utilisateurs, SSO) : https://veille.$DOMAIN (alertes : ⚙️ Alertes, appli ntfy)" ;;
     wud)        info "Accès (administrateurs, SSO) : https://wud.$DOMAIN" ;;
     watchtower) info "Mises à jour automatiques chaque nuit à 4h" ;;
     duplicati)

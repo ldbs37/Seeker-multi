@@ -80,6 +80,8 @@ case "$SERVICE" in
         error "Readarr n'est plus maintenu par ses auteurs (projet archivé) : il n'est plus proposé" ;;
     bazarr)
         error "Bazarr a été supprimé de la seedbox" ;;
+    changedetection)
+        error "Changedetection est remplacé par Veille, commune à tous : sudo $SCRIPT_DIR/add_service.sh veille" ;;
     qbittorrent|filebrowser)
         # Services de base créés par add_user.sh avec les identifiants de
         # l'utilisateur (ici, le mot de passe n'est pas connu).
@@ -94,18 +96,11 @@ compose_append_services "$DOCKER_COMPOSE_FILE" "$SERVICE" \
 
 log "Démarrage du service..."
 cd "$INSTALL_DIR"
-# Son FlareSolverr (Prowlarr), son Chrome (Changedetection) ; Traefik et Homarr recréés seulement si leurs
+# Son FlareSolverr (Prowlarr) ; Traefik et Homarr recréés seulement si leurs
 # réseaux ont changé
 START=("$CONTAINER_NAME" traefik homarr)
 [ "$SERVICE" = prowlarr ] && START+=("flaresolverr-$USERNAME")
-[ "$SERVICE" = changedetection ] && START+=("chrome-$USERNAME")
 compose_cmd up -d "${START[@]}"
-
-# Changedetection (changes-<user>.<domaine>) : règle d'accès d'Authelia des
-# installations antérieures
-if [ "$SERVICE" = changedetection ] && authelia_ensure_home "$INSTALL_DIR/authelia/configuration.yml" "$DOMAIN"; then
-    docker restart authelia >/dev/null 2>&1 || warn "Redémarrez Authelia : docker restart authelia"
-fi
 
 # Configuration automatique (arr_setup.sh) : connexion unique, dossiers,
 # qBittorrent, liens Prowlarr, Calibre-web, Seerr

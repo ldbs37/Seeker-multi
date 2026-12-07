@@ -23,7 +23,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib_lang.sh"
 source "$(dirname "${BASH_SOURCE[0]}")/lib_filebrowser.sh"
 
 # shellcheck disable=SC2034  # lue par les bibliothèques sourcées
-USER_SERVICES="qbittorrent filebrowser sonarr radarr readarr prowlarr seerr calibre changedetection"
+USER_SERVICES="qbittorrent filebrowser sonarr radarr readarr prowlarr seerr calibre"
 # Plus proposé (installations existantes conservées) : Readarr (abandonné
 # par ses auteurs)
 # shellcheck disable=SC2034  # lue par les scripts qui sourcent cette lib
@@ -31,18 +31,15 @@ USER_SERVICES_RETIRED="readarr"
 # Supprimé, y compris des installations existantes (generate_traefik_labels.sh :
 # conteneur, configuration, tuile Homarr) : Bazarr
 # shellcheck disable=SC2034  # lue par les scripts qui sourcent cette lib
-USER_SERVICES_REMOVED="bazarr"
+# Changedetection : remplacé par Veille (service commun, lib_compose_base.sh),
+# installée à sa place ; ses données restent sur le disque
+USER_SERVICES_REMOVED="bazarr changedetection"
 # Homarr 0.16 individuel (ancien mode port direct) : plus créé ; reconnu pour
 # être retiré (migration, suppression d'un utilisateur)
 # shellcheck disable=SC2034  # lue par les scripts qui sourcent cette lib
 USER_SERVICES_LEGACY="homarr"
 
 FLARESOLVERR_IMAGE="ghcr.io/flaresolverr/flaresolverr:v3.5.2"
-# Chrome de Changedetection (sockpuppetbrowser, du même auteur). Pas de
-# version publiée récente : « latest », tenu à jour chaque nuit par
-# Watchtower (navigateur exposé à des pages web quelconques : correctifs de
-# Chrome indispensables)
-CHROME_IMAGE="dgtlmoon/sockpuppetbrowser:latest"
 
 service_image() {
     case "$1" in
@@ -57,9 +54,6 @@ service_image() {
         # Jellyfin, Plex ou Emby (Overseerr n'acceptait que Plex)
         seerr)       echo "seerr/seerr:v3.5.2" ;;
         calibre)     echo "linuxserver/calibre-web:0.6.27" ;;
-        # Surveillance de pages web ; pages en JavaScript, clics (Browser
-        # Steps), captures : par son Chrome (chrome-<user>)
-        changedetection) echo "ghcr.io/dgtlmoon/changedetection.io:0.71.1" ;;
         *) return 1 ;;
     esac
 }
@@ -115,9 +109,9 @@ service_block() {
     echo "    image: ${img}"
     echo "    container_name: ${name}"
     # Filebrowser (image officielle) ignore PUID/PGID ; Seerr tourne en
-    # utilisateur fixe (node, 1000), Changedetection en root : UID imposé
+    # utilisateur fixe (node, 1000) : UID imposé
     case "$svc" in
-        filebrowser|seerr|changedetection) echo "    user: \"${USER_ID}:${USER_ID}\"" ;;
+        filebrowser|seerr) echo "    user: \"${USER_ID}:${USER_ID}\"" ;;
     esac
     [ "$svc" = seerr ] && echo "    init: true"
     echo "    environment:"
@@ -132,18 +126,6 @@ service_block() {
         filebrowser)
             # Configuration (et base) : config.yaml généré par lib_filebrowser.sh
             echo "      - FILEBROWSER_CONFIG=/home/filebrowser/data/config.yaml"
-            ;;
-        changedetection)
-            # Liens des notifications ; en-têtes X-Forwarded de Traefik pris en
-            # compte (HTTPS, nom d'hôte)
-            echo "      - BASE_URL=$(traefik_service_url changedetection "$USERNAME")"
-            echo "      - USE_X_SETTINGS=1"
-            # En-têtes X-Forwarded acceptés seulement depuis les réseaux Docker
-            # privés (Traefik), pas de n'importe quel client
-            echo "      - USE_X_SETTINGS_TRUSTED_PROXIES=172.16.0.0/12,192.168.0.0/16,10.0.0.0/8"
-            echo "      - DISABLE_VERSION_CHECK=true"
-            # Méthode « Playwright Chromium » : Chrome de l'utilisateur
-            echo "      - PLAYWRIGHT_DRIVER_URL=ws://chrome-${USERNAME}:3000"
             ;;
     esac
     echo "    volumes:"
@@ -165,8 +147,6 @@ service_block() {
         calibre)
             echo "      - ${cfg}:/config"
             echo "      - ${USER_DIR}/books:/books" ;;
-        changedetection)
-            echo "      - ${cfg}:/datastore" ;;
     esac
     # Priorité disque la plus basse (poids 10 contre 100 par défaut, effectif
     # avec l'ordonnanceur BFQ : lib_priority.sh) : les applications passent
@@ -199,36 +179,7 @@ service_block() {
     # partagé, navigateur piloté par tous, pourrait joindre les services des
     # autres utilisateurs)
     [ "$svc" = prowlarr ] && user_flaresolverr_block
-    # Chrome de Changedetection, propre à l'utilisateur pour la même raison
-    [ "$svc" = changedetection ] && user_chrome_block
     return 0
-}
-
-# Bloc docker-compose du Chrome de Changedetection de l'utilisateur (stdout).
-# Un Chrome neuf par vérification (2 à la fois au plus), arrêté ensuite :
-# mémoire utilisée seulement pendant les vérifications. Chrome lancé sans son
-# bac à sable (--no-sandbox, image) : le conteneur l'isole, sans droit
-# supplémentaire (pas de SYS_ADMIN).
-user_chrome_block() {
-    echo ""
-    echo "  chrome-${USERNAME}:"
-    echo "    image: ${CHROME_IMAGE}"
-    echo "    container_name: chrome-${USERNAME}"
-    echo "    init: true"
-    echo "    environment:"
-    echo "      - SCREEN_WIDTH=1920"
-    echo "      - SCREEN_HEIGHT=1024"
-    echo "      - SCREEN_DEPTH=16"
-    echo "      - MAX_CONCURRENT_CHROME_PROCESSES=2"
-    echo "      - LOG_LEVEL=WARNING"
-    echo "      - TZ=${TZ}"
-    echo "    security_opt:"
-    echo "      - no-new-privileges:true"
-    echo "    shm_size: 512m"
-    echo "    mem_limit: 1536m"
-    echo "    networks:"
-    echo "      - $(user_net "$USERNAME")"
-    echo "    restart: unless-stopped"
 }
 
 # Bloc docker-compose du FlareSolverr de l'utilisateur (stdout)

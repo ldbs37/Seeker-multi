@@ -24,8 +24,12 @@ Une solution **simple et efficace** de seedbox multi-utilisateurs avec authentif
 - 🔍 **Prowlarr** - Gestion d'indexeurs
 - 📝 **Seerr** - Demandes de films/séries (successeur d'Overseerr)
 - 📖 **Calibre-web** - Bibliothèque ebooks
-- 🔔 **Changedetection** - Surveillance de pages web (prix, annonces, actualités…) : la sienne, privée, sur `https://changes-<utilisateur>.<domaine>`
-  - Avec son propre Chrome (`chrome-<utilisateur>`) : pages en JavaScript, clics avant lecture (« Browser Steps »), sélecteur visuel et captures d'écran. À choisir dans *Settings → Fetching* (méthode par défaut) ou par surveillance (*Edit → Request*) : **Playwright Chromium**. Chrome ne tourne que pendant les vérifications (2 à la fois, 1,5 Go max) ; image tenue à jour chaque nuit par Watchtower.
+- 🔔 **Veille** (partagé, `sudo ./add_service.sh veille`) - Surveillance de pages web sur `https://veille.<domaine>` : chaque utilisateur ne voit que ses surveillances et reçoit ses alertes ntfy sur son propre sujet
+  - **Zone** : on choisit un élément de la page à la souris (« 🎯 Choisir sur la page ») ; alerte à chaque changement, avec le texte ajouté / retiré
+  - **Prix** : promo (prix barré, badge « -X % »), baisse, réduction minimale, plus bas historique, seuil
+  - **Stock** : alerte au retour en stock
+  - Pages en JavaScript : navigateur partagé (`veille-browser`, FlareSolverr) isolé sur son propre réseau
+  - Remplace Changedetection : `generate_traefik_labels.sh` retire les anciens conteneurs `changedetection-<user>` et active Veille (anciennes données laissées sur le disque)
 
 **Tout est préconfiguré** :
 - 🔐 Connexion unique via Authelia : aucune page de connexion, Seerr compris
@@ -391,6 +395,7 @@ sudo ./add_service.sh <service_name>
 | Duplicati | `sudo ./add_service.sh duplicati` | Système de backup | `duplicati.<domaine>` |
 | What's Up Docker | `sudo ./add_service.sh wud` | Nouvelles versions des applis | `wud.<domaine>` |
 | ConvertX (tous) | `sudo ./add_service.sh convertx` | Conversion de fichiers | `convert.<domaine>` |
+| Veille (tous) | `sudo ./add_service.sh veille` | Surveillance de pages, prix et stock | `veille.<domaine>` |
 
 Les services d'administration sont réservés au groupe `admins` d'Authelia.
 
@@ -400,7 +405,7 @@ Pour retirer un service système : `sudo ./remove_service.sh <service>`.
 
 Chaque utilisateur peut **redémarrer** un de ses services qui ne répond plus
 (voyant d'état par service) et ajouter ou retirer lui-même ses services
-optionnels (Sonarr, Radarr, Prowlarr, Seerr, Calibre-Web, Changedetection) depuis
+optionnels (Sonarr, Radarr, Prowlarr, Seerr, Calibre-Web) depuis
 `https://<utilisateur>.votre-domaine.com/seedbox-api/` (tuile « Mes
 services » sur son tableau de bord Homarr). Activation (désactivée par défaut) :
 

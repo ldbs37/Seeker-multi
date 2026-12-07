@@ -66,13 +66,18 @@ for n in "${NAMES[@]}"; do
     # Service système obsolète (remplacé) : retiré, pas conservé
     [[ " $SYSTEM_SERVICES_OBSOLETE " == *" $n "* ]] && { DROPPED+=("$n"); continue; }
     svc=${n%-*}; usr=${n##*-}
-    # FlareSolverr / Chrome d'un utilisateur : régénéré avec son Prowlarr /
-    # son Changedetection
+    # FlareSolverr d'un utilisateur : régénéré avec son Prowlarr ; Chrome de
+    # l'ancien Changedetection : retiré (non régénéré)
     [[ "$svc" == flaresolverr || "$svc" == chrome ]] && id "$usr" &>/dev/null && continue
     if [[ "$n" == *-* ]] && [[ " $USER_SERVICES $USER_SERVICES_LEGACY $USER_SERVICES_REMOVED " == *" $svc "* ]] && id "$usr" &>/dev/null; then
         # Mode Traefik : Homarr partagé ; les Homarr individuels sont retirés
         # (leurs fichiers restent dans data/users/<user>/config/homarr)
         [ "$svc" = homarr ] && { DROPPED+=("$n"); continue; }
+        # Changedetection : remplacé par Veille (service commun), installée à
+        # sa place ; ses données restent sur le disque ($INSTALL_DIR/changedetection)
+        if [ "$svc" = changedetection ]; then
+            DROPPED+=("$n"); INSTALL_VEILLE=true; continue
+        fi
         # Service supprimé (Bazarr) : retiré avec sa configuration
         [[ " $USER_SERVICES_REMOVED " == *" $svc "* ]] && { DROPPED+=("$n"); REMOVED_CFG+=("$INSTALL_DIR/$svc/$usr"); continue; }
         USER_ENTRIES+=("$svc:$usr")
