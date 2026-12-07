@@ -481,7 +481,7 @@ def build_selector(root, target):
 
 
 def take_snapshot(user, w):
-    doc = fetch_browser(w["url"]) if w.get("js") else fetch_direct(w["url"])
+    doc = fetch_page(w)
     root = parse_html(doc)
     page, nodes = snapshot_html(root, w["url"])
     now = time.time()
@@ -586,7 +586,9 @@ def fmt_stock(v):
 # --------------------------------------------------------------------------
 
 class FetchError(Exception):
-    pass
+    def __init__(self, msg, code=None):
+        super().__init__(msg)
+        self.code = code
 
 
 def check_url(url):
@@ -625,7 +627,7 @@ def fetch_direct(url):
             body = r.read(MAX_BYTES + 1)
             charset = r.headers.get_content_charset()
     except urllib.error.HTTPError as e:
-        raise FetchError("le site répond %d %s" % (e.code, e.reason))
+        raise FetchError("le site répond %d %s" % (e.code, e.reason), e.code)
     except urllib.error.URLError as e:
         reason = e.reason
         if isinstance(reason, FetchError):
@@ -669,6 +671,27 @@ def fetch_browser(url):
     if status >= 400:
         raise FetchError("le site répond %s" % status)
     return sol.get("response") or ""
+
+
+# Codes des sites qui bloquent les robots (anti-bot, trop de requêtes) : un
+# vrai navigateur passe souvent là où une simple requête est refusée
+BLOCKED = (403, 429, 503)
+
+
+def fetch_page(w):
+    """Page de la surveillance : navigateur si demandé, sinon requête simple,
+    puis navigateur en secours si le site bloque les robots."""
+    if w.get("js"):
+        return fetch_browser(w["url"])
+    try:
+        return fetch_direct(w["url"])
+    except FetchError as e:
+        if e.code not in BLOCKED or not FLARESOLVERR:
+            raise
+        try:
+            return fetch_browser(w["url"])
+        except FetchError as e2:
+            raise FetchError("%s ; navigateur : %s" % (e, e2), e.code)
 
 
 # --------------------------------------------------------------------------
@@ -815,7 +838,7 @@ def fmt_price(v):
 
 def extract(w):
     """Télécharge et extrait. Retour {text, price, original, discount, stock, how}."""
-    doc = fetch_browser(w["url"]) if w.get("js") else fetch_direct(w["url"])
+    doc = fetch_page(w)
     root = parse_html(doc)
     sel = (w.get("selector") or "").strip()
     nodes = None
