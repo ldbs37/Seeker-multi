@@ -84,7 +84,7 @@ print("connect.sid=s:%s.%s" % (sid, sig))'
 # shellcheck disable=SC2034  # lues par les scripts qui sourcent cette lib
 TRAEFIK_IMAGE="traefik:v3.8.0"
 # shellcheck disable=SC2034
-SEEDBOX_API_IMAGE="python:3.13.18-alpine"
+SEEDBOX_API_IMAGE="python:3.15.2-alpine"
 
 # Chemin public d'un service ("" = racine, "SUBDOMAIN" = sous-domaine dédié)
 traefik_service_path() {

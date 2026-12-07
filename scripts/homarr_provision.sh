@@ -1,7 +1,7 @@
 #!/bin/bash
 
 #######################
-# homarr_provision.sh — Préconfiguration du Homarr 1.x partagé (mode Traefik)
+# homarr_provision.sh — Préconfiguration du Homarr partagé (v2) (mode Traefik)
 #
 # Pour chaque utilisateur, un tableau de bord PRIVÉ « <user> »
 # (https://<domaine>/boards/<user>, où renvoie https://<user>.<domaine>/),

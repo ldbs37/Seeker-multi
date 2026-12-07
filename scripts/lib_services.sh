@@ -50,16 +50,16 @@ service_image() {
         # FileBrowser Quantum (Filebrowser d'origine archivé le 2026-09-01)
         filebrowser) echo "$FBQ_IMAGE" ;;
         sonarr)      echo "linuxserver/sonarr:4.0.20" ;;
-        radarr)      echo "linuxserver/radarr:6.4.4" ;;
+        radarr)      echo "linuxserver/radarr:7.0.3" ;;
         readarr)     echo "lscr.io/linuxserver/readarr:develop" ;;
-        prowlarr)    echo "linuxserver/prowlarr:2.7.0" ;;
+        prowlarr)    echo "linuxserver/prowlarr:3.1.0" ;;
         # Seerr : successeur d'Overseerr/Jellyseerr (fusion) ; connexion via
         # Jellyfin, Plex ou Emby (Overseerr n'acceptait que Plex)
         seerr)       echo "seerr/seerr:v3.5.2" ;;
         calibre)     echo "linuxserver/calibre-web:0.6.27" ;;
         # Surveillance de pages web ; pages en JavaScript, clics (Browser
         # Steps), captures : par son Chrome (chrome-<user>)
-        changedetection) echo "ghcr.io/dgtlmoon/changedetection.io:0.60.9" ;;
+        changedetection) echo "ghcr.io/dgtlmoon/changedetection.io:0.71.1" ;;
         *) return 1 ;;
     esac
 }
@@ -138,6 +138,9 @@ service_block() {
             # compte (HTTPS, nom d'hôte)
             echo "      - BASE_URL=$(traefik_service_url changedetection "$USERNAME")"
             echo "      - USE_X_SETTINGS=1"
+            # En-têtes X-Forwarded acceptés seulement depuis les réseaux Docker
+            # privés (Traefik), pas de n'importe quel client
+            echo "      - USE_X_SETTINGS_TRUSTED_PROXIES=172.16.0.0/12,192.168.0.0/16,10.0.0.0/8"
             echo "      - DISABLE_VERSION_CHECK=true"
             # Méthode « Playwright Chromium » : Chrome de l'utilisateur
             echo "      - PLAYWRIGHT_DRIVER_URL=ws://chrome-${USERNAME}:3000"

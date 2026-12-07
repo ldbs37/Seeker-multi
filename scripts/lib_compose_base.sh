@@ -111,7 +111,7 @@ _block_homarr() {
     cat << 'EOF'
 
   homarr:
-    image: ghcr.io/homarr-labs/homarr:v1.77.2
+    image: ghcr.io/homarr-labs/homarr:v2.16.0
     container_name: homarr
     environment:
       - PUID=${ADMIN_UID}
