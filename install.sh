@@ -71,7 +71,6 @@ INSTALL_DUPLICATI=false
 INSTALL_STIRLING_PDF=false
 INSTALL_WUD=false
 INSTALL_CONVERTX=false
-INSTALL_VEILLE=false
 
 # Identifiants Portainer
 PORTAINER_USER=""
@@ -424,10 +423,6 @@ ${admin_domains}
     - domain: 'convert.${DOMAIN}'
       policy: one_factor
 
-    # Veille (pages, prix, stock), ouverte à tous les utilisateurs
-    - domain: 'veille.${DOMAIN}'
-      policy: one_factor
-
     # Racine du domaine : redirection vers le tableau de bord de l'utilisateur
     # connecté (conteneur "home") ; tout utilisateur authentifié
     - domain: '${DOMAIN}'
@@ -706,9 +701,6 @@ configure_installation() {
     read -r -p "Installer ConvertX (conversion de fichiers : images, vidéos, documents… pour tous les utilisateurs) ? (o/N): " input
     [[ $input =~ ^[oO]$ ]] && INSTALL_CONVERTX=true
 
-    read -r -p "Installer Veille (surveillance de pages, prix, promos et stock, alertes sur le téléphone, pour tous les utilisateurs) ? (o/N): " input
-    [[ $input =~ ^[oO]$ ]] && INSTALL_VEILLE=true
-
     read -r -p "Installer What's Up Docker (nouvelles versions des applis, administrateurs) ? (o/N): " input
     [[ $input =~ ^[oO]$ ]] && INSTALL_WUD=true
 
@@ -828,7 +820,6 @@ configure_installation() {
     [ "$INSTALL_DUPLICATI" = true ] && echo "  ✓ Duplicati"
     [ "$INSTALL_STIRLING_PDF" = true ] && echo "  ✓ Stirling-PDF"
     [ "$INSTALL_CONVERTX" = true ] && echo "  ✓ ConvertX"
-    [ "$INSTALL_VEILLE" = true ] && echo "  ✓ Veille"
     [ "$INSTALL_WUD" = true ] && echo "  ✓ What's Up Docker"
     echo "Utilisateurs: ${#INITIAL_USERS[@]}"
 
@@ -998,7 +989,6 @@ main() {
     [ "$INSTALL_JELLYFIN" = true ] && echo "  - Jellyfin : https://jellyfin.$DOMAIN"
     [ "$INSTALL_STIRLING_PDF" = true ] && echo "  - Stirling-PDF (tous les utilisateurs) : https://pdf.$DOMAIN"
     [ "$INSTALL_CONVERTX" = true ] && echo "  - ConvertX (tous les utilisateurs) : https://convert.$DOMAIN"
-    [ "$INSTALL_VEILLE" = true ] && echo "  - Veille (tous les utilisateurs) : https://veille.$DOMAIN"
     if [ ${#adm[@]} -gt 0 ]; then
         info "🛠️  Administration (groupe admins, via SSO) :"
         echo "  - Traefik : https://traefik.$DOMAIN"

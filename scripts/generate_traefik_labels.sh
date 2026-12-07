@@ -73,11 +73,9 @@ for n in "${NAMES[@]}"; do
         # Mode Traefik : Homarr partagé ; les Homarr individuels sont retirés
         # (leurs fichiers restent dans data/users/<user>/config/homarr)
         [ "$svc" = homarr ] && { DROPPED+=("$n"); continue; }
-        # Changedetection : remplacé par Veille (service commun), installée à
-        # sa place ; ses données restent sur le disque ($INSTALL_DIR/changedetection)
-        if [ "$svc" = changedetection ]; then
-            DROPPED+=("$n"); INSTALL_VEILLE=true; continue
-        fi
+        # Changedetection : n'est plus proposé ; retiré, ses données restent
+        # sur le disque ($INSTALL_DIR/changedetection)
+        [ "$svc" = changedetection ] && { DROPPED+=("$n"); continue; }
         # Service supprimé (Bazarr) : retiré avec sa configuration
         [[ " $USER_SERVICES_REMOVED " == *" $svc "* ]] && { DROPPED+=("$n"); REMOVED_CFG+=("$INSTALL_DIR/$svc/$usr"); continue; }
         USER_ENTRIES+=("$svc:$usr")

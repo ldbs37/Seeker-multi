@@ -213,7 +213,6 @@ inutile, et il est vérifié avant.
 | qBittorrent | Seule l'adresse fixe de Traefik, sur le réseau interne `seedbox_sso`, est dispensée de mot de passe |
 | FileBrowser Quantum, Calibre-web | En-tête au nom secret posé par Traefik après Authelia (nom de l'utilisateur) |
 | Seerr | Session du propriétaire présentée par Traefik (connexion automatique) |
-| Veille | Partagée sur `veille.<domaine>` : Traefik transmet l'utilisateur Authelia (`Remote-User`) avec un en-tête secret ; sans lui, Veille refuse la requête |
 
 Liens de partage publics FileBrowser Quantum : `…/drive/public/`.
 

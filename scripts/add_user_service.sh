@@ -81,7 +81,7 @@ case "$SERVICE" in
     bazarr)
         error "Bazarr a été supprimé de la seedbox" ;;
     changedetection)
-        error "Changedetection est remplacé par Veille, commune à tous : sudo $SCRIPT_DIR/add_service.sh veille" ;;
+        error "Changedetection n'est plus proposé" ;;
     qbittorrent|filebrowser)
         # Services de base créés par add_user.sh avec les identifiants de
         # l'utilisateur (ici, le mot de passe n'est pas connu).

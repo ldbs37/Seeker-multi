@@ -54,7 +54,6 @@ SHARED = {
     "jellyfin": "Films et séries (Jellyfin)",
     "stirling-pdf": "Outils PDF (Stirling-PDF)",
     "convertx": "Conversion de fichiers (ConvertX)",
-    "veille": "Surveillance de pages, prix et stock (Veille)",
 }
 USER_RE = re.compile(r"^[a-z][a-z0-9]{0,31}$")
 JOB_RE = re.compile(r"^[a-f0-9]{32}$")

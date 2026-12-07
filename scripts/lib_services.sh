@@ -31,8 +31,7 @@ USER_SERVICES_RETIRED="readarr"
 # Supprimé, y compris des installations existantes (generate_traefik_labels.sh :
 # conteneur, configuration, tuile Homarr) : Bazarr
 # shellcheck disable=SC2034  # lue par les scripts qui sourcent cette lib
-# Changedetection : remplacé par Veille (service commun, lib_compose_base.sh),
-# installée à sa place ; ses données restent sur le disque
+# Changedetection : n'est plus proposé ; retiré (données laissées sur le disque)
 USER_SERVICES_REMOVED="bazarr changedetection"
 # Homarr 0.16 individuel (ancien mode port direct) : plus créé ; reconnu pour
 # être retiré (migration, suppression d'un utilisateur)
