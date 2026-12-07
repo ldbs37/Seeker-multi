@@ -36,6 +36,8 @@ grep -q "^  ${NAME}:" "$DOCKER_COMPOSE_FILE" || error "Service '$NAME' absent du
 case "$NAME" in
     authelia|traefik|homarr)
         error "$NAME est un composant indispensable de la seedbox" ;;
+    veille-browser)
+        error "Navigateur de Veille : retiré avec elle (remove_service.sh veille)" ;;
     qbittorrent-*|homarr-*|filebrowser-*)
         error "Service de base d'un utilisateur : utilisez remove_user.sh pour supprimer l'utilisateur" ;;
 esac
@@ -84,6 +86,7 @@ if ! compose_validate "$TMP"; then
 fi
 mv "$TMP" "$DOCKER_COMPOSE_FILE"
 docker rm -f "$NAME" >/dev/null 2>&1 || true
+[ "$NAME" = veille ] && { docker rm -f veille-browser >/dev/null 2>&1 || true; }
 [[ "$NAME" == prowlarr-* ]] && { docker rm -f "flaresolverr-${NAME#prowlarr-}" >/dev/null 2>&1 || true; }
 [[ "$NAME" == changedetection-* ]] && { docker rm -f "chrome-${NAME#changedetection-}" >/dev/null 2>&1 || true; }
 

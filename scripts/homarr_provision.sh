@@ -453,6 +453,7 @@ drop_absent_apps() {
     has_service jellyfin     || drop_app Jellyfin
     has_service stirling-pdf || drop_app Stirling-PDF
     has_service convertx     || drop_app ConvertX
+    has_service veille       || drop_app Veille
     prune_board "$user"
 }
 
@@ -493,6 +494,10 @@ provision_user() {
     fi
     if has_service convertx; then
         id=$(ensure_app ConvertX "$CONVERTX_ICON" "https://convert.$DOMAIN" "http://convertx:3000/") && app_spec "$id"
+    fi
+    # Veille (pages, prix, stock) : commune, chacun ses surveillances
+    if has_service veille; then
+        id=$(ensure_app Veille ntfy "https://veille.$DOMAIN" "http://veille:8090/health") && app_spec "$id"
     fi
     if password_user_is_admin "$user" "$USERS_DB"; then
         id=$(ensure_app "Serveur (admin)" homarr "https://$DOMAIN/boards/$ADMIN_BOARD" "") && app_spec "$id"

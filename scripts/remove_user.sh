@@ -154,6 +154,9 @@ if [ "$KEEP_DATA" = false ]; then
     for s in $USER_SERVICES; do
         rm -rf "${INSTALL_DIR:?}/${s}/${USERNAME:?}"
     done
+    # Ses surveillances dans Veille (service commun) ; ancien Changedetection
+    rm -rf "${INSTALL_DIR:?}/veille/users/${USERNAME:?}" "${INSTALL_DIR:?}/changedetection/${USERNAME:?}"
+    docker restart veille >/dev/null 2>&1 || true
 else
     info "Données conservées dans $INSTALL_DIR/data/users/$USERNAME"
 fi
