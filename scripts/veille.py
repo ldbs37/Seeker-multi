@@ -678,20 +678,52 @@ def fetch_browser(url):
 BLOCKED = (403, 429, 503)
 
 
+# Pages de vérification anti-robot servies à la place du contenu (code 200
+# parfois) : jamais surveillées, sinon chaque vérification « changerait »
+_CHALLENGES = (
+    ("Vercel", re.compile(r"Vercel Security Checkpoint", re.I)),
+    ("Cloudflare", re.compile(r"<title>\s*(Just a moment|Attention Required|Un instant)", re.I)),
+    ("DataDome", re.compile(r"captcha-delivery\.com|geo\.captcha-delivery", re.I)),
+    ("anti-robot", re.compile(r"We're verifying your browser|Checking your browser before accessing|"
+                              r"Please enable JS and disable any ad blocker", re.I)),
+)
+
+
+def challenge_of(doc):
+    head = doc[:200000]
+    for name, rx in _CHALLENGES:
+        if rx.search(head):
+            return name
+    return None
+
+
+def _blocked(name):
+    return FetchError("le site bloque les robots (protection %s) : Veille ne peut pas le lire. "
+                      "Cherchez un autre site qui affiche la même info (comparateur, flux RSS)" % name, 403)
+
+
 def fetch_page(w):
     """Page de la surveillance : navigateur si demandé, sinon requête simple,
     puis navigateur en secours si le site bloque les robots."""
     if w.get("js"):
-        return fetch_browser(w["url"])
-    try:
-        return fetch_direct(w["url"])
-    except FetchError as e:
-        if e.code not in BLOCKED or not FLARESOLVERR:
-            raise
+        doc = fetch_browser(w["url"])
+    else:
         try:
-            return fetch_browser(w["url"])
-        except FetchError as e2:
-            raise FetchError("%s ; navigateur : %s" % (e, e2), e.code)
+            doc = fetch_direct(w["url"])
+        except FetchError as e:
+            if e.code not in BLOCKED or not FLARESOLVERR:
+                raise
+            try:
+                doc = fetch_browser(w["url"])
+            except FetchError as e2:
+                raise FetchError("%s ; navigateur : %s" % (e, e2), e.code)
+        else:
+            if challenge_of(doc) and FLARESOLVERR:
+                doc = fetch_browser(w["url"])
+    name = challenge_of(doc)
+    if name:
+        raise _blocked(name)
+    return doc
 
 
 # --------------------------------------------------------------------------
