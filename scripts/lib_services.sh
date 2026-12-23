@@ -122,6 +122,12 @@ service_block() {
             echo "      - WEBUI_PORT=8080"
             echo "      - TORRENTING_PORT=${tport}"
             ;;
+        prowlarr)
+            # Requêtes des indexeurs en HTTP/1.1 : depuis Prowlarr 3 (.NET 10),
+            # des indexeurs derrière Cloudflare (C411…) coupent la connexion
+            # HTTP/2 (« COMPRESSION_ERROR » → « Unable to connect to indexer »)
+            echo "      - DOTNET_SYSTEM_NET_HTTP_SOCKETSHTTPHANDLER_HTTP2SUPPORT=false"
+            ;;
         filebrowser)
             # Configuration (et base) : config.yaml généré par lib_filebrowser.sh
             echo "      - FILEBROWSER_CONFIG=/home/filebrowser/data/config.yaml"
